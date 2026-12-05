@@ -5,23 +5,6 @@ import threading
 import time
 import sys
 
-
-
-window = tk.Tk()
-StopThread = False
-
-#keybind vars
-Item1 = 1
-Item2 = 't'
-startHitKey = 0x56 # v
-# startHitKey = 0x01 # left click
-# startHitKey = 0x02 # right click
-
-#Creating sliders above so that I can use it in script fn
-DelaySetter = tk.Scale(window, from_=30, to=200, orient=tk.HORIZONTAL)
-DelaySetterMouse = tk.Scale(window, from_=50, to=200, orient=tk.HORIZONTAL)
-DelaySetterPresses = tk.Scale(window, from_=75, to=200, orient=tk.HORIZONTAL)
-
 def char_to_vk(key: str | int):
     key = str(key)
     key = key.upper()
@@ -34,6 +17,13 @@ def char_to_vk(key: str | int):
     if '0' <= key <= '9':
         return ord(key)
 
+    spec = {
+        " ": "SPACE",
+        "   ": "TAB",
+    }
+
+    key = spec[key]
+
     # Special common keys
     special_keys = {
         'SPACE': win32con.VK_SPACE,
@@ -41,12 +31,24 @@ def char_to_vk(key: str | int):
         'CTRL': win32con.VK_CONTROL,
         'ALT': win32con.VK_MENU,
         'TAB': win32con.VK_TAB,
-        'Q': ord('Q'),
-        'E': ord('E'),
-        'F': ord('F'),
     }
 
     return special_keys.get(key, None)
+
+window = tk.Tk()
+StopThread = False
+
+#keybind vars
+Item1 = char_to_vk('1')
+Item2 = char_to_vk('4')
+startHitKey = char_to_vk('u')
+# startHitKey = 0x01 # left click
+# startHitKey = 0x02 # right click
+
+#Creating sliders above so that I can use it in script fn
+DelaySetter = tk.Scale(window, from_=30, to=200, orient=tk.HORIZONTAL)
+DelaySetterMouse = tk.Scale(window, from_=50, to=200, orient=tk.HORIZONTAL)
+DelaySetterPresses = tk.Scale(window, from_=75, to=200, orient=tk.HORIZONTAL)
 
 
 def script():
@@ -62,7 +64,8 @@ def script():
         if win32api.GetAsyncKeyState(startHitKey) & 1:
             if startHitKey != 0x01:
                 win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN, 0, 0)
-            vk2 = char_to_vk(Item2)
+            if type(Item2) is not int: vk2 = char_to_vk(Item2)
+            else: vk2 = Item2
             if vk2:
                 win32api.keybd_event(vk2, 0, 0, 0)
                 time.sleep(DelaySetterMouse.get() / 1000)
@@ -71,8 +74,9 @@ def script():
                 win32api.keybd_event(vk2, 0, win32con.KEYEVENTF_KEYUP, 0)
 
             time.sleep(DelaySetter.get() / 1000)
-    
-            vk1 = char_to_vk(Item1)
+            if type(Item1) is not int: vk2 = char_to_vk(Item1)
+            else: vk1 = Item1
+            
             if vk1:
                 win32api.keybd_event(vk1, 0, 0, 0)
                 time.sleep(DelaySetterMouse.get()/1000)
@@ -110,22 +114,36 @@ def CreateBindListener():
 
 def FirstItemSelection():
     global Item1
-    Item1 += 1
-    Item1 = (Item1 - 1) % 9 + 1
-    if(Item2 == Item1):
-        Item1 += 1
-        Item1 = (Item1 - 1) % 9 + 1
-    ShowSelection1.config(text=Item1)
+    stop = False
+    while stop==False:
+        time.sleep(0.001)
+        for VKcode in range(3, 166):
+            
+            if win32api.GetAsyncKeyState(VKcode) & 0x8000:
+                Item1 = VKcode
+                if 48 <= Item1 <= 90:
+                    ShowSelection1.config(text=chr(Item1))
+                else:
+                    ShowSelection1.config(text=hex(Item1))
+                stop = True
+                break
     
 
 def SecondItemSelection():
     global Item2
-    Item2 += 1
-    Item2 = (Item2 - 1) % 9 + 1
-    if(Item2 == Item1):
-        Item2 += 1
-        Item2 = (Item2 - 1) % 9 + 1
-    ShowSelection2.config(text=Item2)
+    stop = False
+    while stop==False:
+        time.sleep(0.001)
+        for VKcode in range(3, 166):
+            
+            if win32api.GetAsyncKeyState(VKcode) & 0x8000:
+                Item2 = VKcode
+                if 48 <= Item2 <= 90:
+                    ShowSelection2.config(text=chr(Item2))
+                else:
+                    ShowSelection2.config(text=hex(Item2))
+                stop = True
+                break
 
 def onExit():
     global StopThread
@@ -154,7 +172,7 @@ Description1.place(x=350, y=170, anchor=tk.CENTER)
 buttonS1 = tk.Button(window, text="Hotbar Number: ")
 buttonS1.config(command = FirstItemSelection, font= ('Arial', 9, 'bold'))
 buttonS1.place(x=350, y=270, anchor=tk.CENTER, width = 100, height = 50)
-ShowSelection1 = tk.Label(window, text=Item1, font=('Arial', 20, 'bold'))
+ShowSelection1 = tk.Label(window, text=chr(Item1), font=('Arial', 20, 'bold'))
 ShowSelection1.place(x=430, y = 270, anchor=tk.CENTER)
 
 #Selecting Location For Second Item
@@ -166,7 +184,7 @@ Description2.place(x=350, y=670, anchor=tk.CENTER)
 buttonS2 = tk.Button(window, text="Hotbar Number: ")
 buttonS2.config(command = SecondItemSelection, font= ('Arial', 9, 'bold'))
 buttonS2.place(x=350, y=420, anchor=tk.CENTER, width = 100, height = 50)
-ShowSelection2 = tk.Label(window, text=Item2, font=('Arial', 20, 'bold'))
+ShowSelection2 = tk.Label(window, text=chr(Item2), font=('Arial', 20, 'bold'))
 ShowSelection2.place(x=430, y = 420, anchor=tk.CENTER)
 
 #Exit Button
@@ -178,7 +196,7 @@ buttonExit.place(x=30, y=125, width = 100, height = 50)
 bindButtonHit = tk.Button(window, text="Bind StartKey")
 bindButtonHit.config(command = CreateBindListener, font= ('Arial', 13, 'bold'))
 bindButtonHit.place(x=550, y=100, width = 150, height = 50)
-showHitBind = tk.Label(window, text=hex(startHitKey), font=('Arial', 15, 'bold'))
+showHitBind = tk.Label(window, text=chr(startHitKey), font=('Arial', 15, 'bold'))
 showHitBind.place(x=630, y = 165, anchor=tk.CENTER)
 
 #Configuration Of The 3 Delays
