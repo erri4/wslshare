@@ -41,8 +41,8 @@ StopThread = False
 #keybind vars
 Item1 = char_to_vk('1')
 Item2 = char_to_vk('4')
-startHitKey = char_to_vk('u')
-# startHitKey = 0x01 # left click
+# startHitKey = char_to_vk('u')
+startHitKey = 0x01 # left click
 # startHitKey = 0x02 # right click
 
 #Creating sliders above so that I can use it in script fn
