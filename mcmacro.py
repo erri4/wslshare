@@ -27,10 +27,10 @@ StopThread = False
 
 # Listener state
 ListenerEnabled = threading.Event()
-
+# CONFIG
 # Keybind variables
-Item1 = char_to_vk('3')
-Item2 = char_to_vk('4')
+Item1 = char_to_vk('4') # dmg
+Item2 = char_to_vk('3') # enchants/dura (spear)
 startHitKey = char_to_vk('6')
 #startHitKey = 0x01  # Left click
 # startHitKey = 0x02  # Right click
@@ -240,7 +240,7 @@ ShowSelection1.place(x=430, y=270, anchor=tk.CENTER)
 # Second item selection
 Selection2 = tk.Label(
     window,
-    text="Item providing enchants/Durability deflector",
+    text="Item providing enchants/Durability deflector (spear)",
     font=('Arial', 15, 'bold'),
     bd=10
 )
