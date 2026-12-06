@@ -9,31 +9,18 @@ def char_to_vk(key: str | int):
     key = str(key)
     key = key.upper()
 
-    # Letters A-Z
-    if 'A' <= key <= 'Z':
+    try:
         return ord(key)
+    except TypeError:
+        # Special common keys
+        special_keys = {
+            'SHIFT': win32con.VK_SHIFT,
+            'CTRL': win32con.VK_CONTROL,
+            'ALT': win32con.VK_MENU,
+            'TAB': win32con.VK_TAB,
+        }
 
-    # Digits 0-9
-    if '0' <= key <= '9':
-        return ord(key)
-
-    spec = {
-        " ": "SPACE",
-        "   ": "TAB",
-    }
-
-    key = spec[key]
-
-    # Special common keys
-    special_keys = {
-        'SPACE': win32con.VK_SPACE,
-        'SHIFT': win32con.VK_SHIFT,
-        'CTRL': win32con.VK_CONTROL,
-        'ALT': win32con.VK_MENU,
-        'TAB': win32con.VK_TAB,
-    }
-
-    return special_keys.get(key, None)
+        return special_keys.get(key, None)
 
 window = tk.Tk()
 StopThread = False
