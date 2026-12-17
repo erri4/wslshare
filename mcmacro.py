@@ -207,7 +207,7 @@ MainTitle.place(x=350, y=50, anchor=tk.CENTER)
 # First item selection
 Selection1 = tk.Label(
     window,
-    text="Item providing damage",
+    text="Item providing damage and cooldown",
     font=('Arial', 15, 'bold'),
     bd=10
 )
